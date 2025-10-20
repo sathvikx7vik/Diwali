@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Happy Diwali Fireworks</title>
+        <link rel="stylesheet" href="stlye.css">
+    </head>
+    <body>
+        <canvas id="fireworks" aria-label="Fireworks canvas" role="img"></canvas>
+        <div class="message" aria-hidden="true">Happy Diwali ✨</div>
+
+        <script>
+        (function() {
+            const canvas = document.getElementById('fireworks');
+            const ctx = canvas.getContext('2d');
+
+            let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
+            function resize() {
+                dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+                const { innerWidth: w, innerHeight: h } = window;
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            const gravity = 0.06;
+            const airFriction = 0.992;
+            const fadeRate = 0.015;
+            const particles = [];
+
+            function hsl(h, s, l) {
+                return 'hsl(' + h + ',' + s + '%,' + l + '%)';
+            }
+
+            function randomBetween(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            function createExplosion(x, y) {
+                const hueBase = Math.floor(Math.random() * 360);
+                const count = Math.floor(randomBetween(60, 120));
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + randomBetween(-0.1, 0.1);
+                    const speed = randomBetween(2.2, 5.2);
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1,
+                        size: randomBetween(1, 2.6),
+                        color: hsl((hueBase + randomBetween(-20, 20) + 360) % 360, 85, randomBetween(55, 70))
+                    });
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // Draw translucent rect for motion trails
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.fillStyle = 'rgba(5,6,10,0.25)';
+                ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+                ctx.globalCompositeOperation = 'lighter';
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+
+                    // Update physics
+                    p.vx *= airFriction;
+                    p.vy = p.vy * airFriction + gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= fadeRate;
+
+                    // Draw particle
+                    const alpha = Math.max(0, p.life);
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            animate();
+
+            function canvasPointFromEvent(e) {
+                const rect = canvas.getBoundingClientRect();
+                if (e.touches && e.touches.length) {
+                    return {
+                        x: (e.touches[0].clientX - rect.left),
+                        y: (e.touches[0].clientY - rect.top)
+                    };
+                } else {
+                    return {
+                        x: (e.clientX - rect.left),
+                        y: (e.clientY - rect.top)
+                    };
+                }
+            }
+
+            function fire(e) {
+                e.preventDefault();
+                const { x, y } = canvasPointFromEvent(e);
+                createExplosion(x, y);
+            }
+
+            canvas.addEventListener('pointerdown', fire, { passive: false });
+            canvas.addEventListener('touchstart', fire, { passive: false });
+
+            // Idle random fireworks for ambiance
+            let lastAuto = 0;
+            function autoFire(now) {
+                if (!lastAuto || now - lastAuto > 800) {
+                    if (particles.length < 200 && Math.random() < 0.05) {
+                        const x = randomBetween(60, (canvas.width / dpr) - 60);
+                        const y = randomBetween(60, (canvas.height / dpr) * 0.6);
+                        createExplosion(x, y);
+                    }
+                    lastAuto = now;
+                }
+                requestAnimationFrame(autoFire);
+            }
+            requestAnimationFrame(autoFire);
+        })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,36 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: radial-gradient(1200px 600px at 50% 120%, #0b1020 0%, #070a14 45%, #03050a 100%);
+    color: #fff;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+#fireworks {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    cursor: crosshair;
+}
+
+.message {
+    position: fixed;
+    left: 50%;
+    top: 10%;
+    transform: translateX(-50%);
+    font-size: clamp(24px, 6vw, 64px);
+    letter-spacing: 1px;
+    text-align: center;
+    text-shadow: 0 0 4px rgba(255,255,255,0.6), 0 0 12px rgba(255,200,0,0.8), 0 0 32px rgba(255,130,0,0.6);
+    user-select: none;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #fireworks { display: none; }
+}
+
